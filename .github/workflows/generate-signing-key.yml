@@ -1,0 +1,46 @@
+name: Generate Signing Key (One-Time)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  generate-key:
+    name: Generate Keystore & Print Firebase SHA Fingerprints
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Generate permanent Android signing keystore
+        run: |
+          set -euo pipefail
+          keytool -genkeypair \
+            -v \
+            -keystore debug.keystore \
+            -alias androiddebugkey \
+            -storepass android \
+            -keypass android \
+            -keyalg RSA \
+            -keysize 2048 \
+            -validity 10000 \
+            -dname "CN=WatchNest,O=WatchNest,C=TR"
+
+          base64 -w 0 debug.keystore > debug.keystore.base64
+          echo "=== Firebase Console'a eklenecek parmak izleri ==="
+          LC_ALL=C keytool -list -v -keystore debug.keystore -alias androiddebugkey -storepass android -keypass android \
+            | grep -E "SHA1:|SHA256:|SHA-1:|SHA-256:"
+
+      - name: Upload keystore files as private artifact (7 days)
+        uses: actions/upload-artifact@v4
+        with:
+          name: watchnest-signing-key
+          path: |
+            debug.keystore.base64
+          retention-days: 7

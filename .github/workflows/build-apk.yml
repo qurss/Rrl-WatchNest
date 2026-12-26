@@ -185,7 +185,7 @@ jobs:
       - name: Build signed APK (matching Firebase SHA-1)
         run: ./gradlew :app:assembleDebug --stacktrace
 
-      - name: Prepare APK file name
+      - name: Prepare APK and ZIP file names
         id: meta
         run: |
           set -euo pipefail
@@ -194,43 +194,55 @@ jobs:
           APK_SRC="app/build/outputs/apk/debug/app-debug.apk"
           test -f "$APK_SRC" || { echo "ERROR: APK dosyası bulunamadı: $APK_SRC"; exit 1; }
           APK_NAME="WatchNest-v${VERSION}.apk"
+          ZIP_NAME="WatchNest-v${VERSION}.zip"
           cp "$APK_SRC" "$APK_NAME"
+          python3 - "$APK_NAME" "$ZIP_NAME" <<'PY'
+          import sys, zipfile
+          apk_name, zip_name = sys.argv[1], sys.argv[2]
+          with zipfile.ZipFile(zip_name, "w", compression=zipfile.ZIP_STORED) as zf:
+              zf.write(apk_name, arcname=apk_name)
+          PY
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "apk_name=$APK_NAME" >> "$GITHUB_OUTPUT"
-          ls -lh "$APK_NAME"
+          echo "zip_name=$ZIP_NAME" >> "$GITHUB_OUTPUT"
+          ls -lh "$APK_NAME" "$ZIP_NAME"
 
-      - name: Upload APK as workflow artifact
+      - name: Upload APK and ZIP as workflow artifact
         uses: actions/upload-artifact@v4
         with:
           name: WatchNest-v${{ steps.meta.outputs.version }}-apk
-          path: ${{ steps.meta.outputs.apk_name }}
+          path: |
+            ${{ steps.meta.outputs.apk_name }}
+            ${{ steps.meta.outputs.zip_name }}
           retention-days: 30
 
-      - name: Publish directly downloadable APK on GitHub Releases
+      - name: Publish directly downloadable APK and ZIP on GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
           APK_NAME: ${{ steps.meta.outputs.apk_name }}
+          ZIP_NAME: ${{ steps.meta.outputs.zip_name }}
           VERSION: ${{ steps.meta.outputs.version }}
         run: |
+          NOTES="Firebase ve Google Giriş SHA-1 doğrulaması yapılarak derlenen WatchNest v${VERSION} paketleri. Quick Share için .apk, WhatsApp gibi .apk engelleyen uygulamalar için .zip dosyasını indirebilirsiniz."
           if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
             TAG="${GITHUB_REF_NAME}"
             TITLE="WatchNest ${TAG}"
           else
             TAG="latest"
-            TITLE="WatchNest v${VERSION} (Güncel APK)"
+            TITLE="WatchNest v${VERSION} (Güncel APK & ZIP)"
           fi
 
           if gh release view "$TAG" >/dev/null 2>&1; then
-            if ! (gh release upload "$TAG" "$APK_NAME" --clobber && \
-              gh release edit "$TAG" --title "$TITLE" --notes "Firebase ve Google Giriş SHA-1 doğrulaması yapılarak derlenen güncel WatchNest APK dosyası."); then
-              echo "::warning::Release güncellenemedi. Repo ayarlarında Settings > Actions > General > Workflow permissions > Read and write seçip tekrar deneyin. APK dosyasını Actions > Artifacts bölümünden indirebilirsiniz."
+            if ! (gh release upload "$TAG" "$APK_NAME" "$ZIP_NAME" --clobber && \
+              gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"); then
+              echo "::warning::Release güncellenemedi. Repo ayarlarında Settings > Actions > General > Workflow permissions > Read and write seçip tekrar deneyin. Dosyaları Actions > Artifacts bölümünden indirebilirsiniz."
             fi
           else
-            if ! gh release create "$TAG" "$APK_NAME" \
+            if ! gh release create "$TAG" "$APK_NAME" "$ZIP_NAME" \
               --title "$TITLE" \
-              --notes "Firebase ve Google Giriş SHA-1 doğrulaması yapılarak derlenen güncel WatchNest APK dosyası." \
+              --notes "$NOTES" \
               --latest; then
-              echo "::warning::Release oluşturulamadı. Repo ayarlarında Settings > Actions > General > Workflow permissions > Read and write seçip tekrar deneyin. APK dosyasını Actions > Artifacts bölümünden indirebilirsiniz."
+              echo "::warning::Release oluşturulamadı. Repo ayarlarında Settings > Actions > General > Workflow permissions > Read and write seçip tekrar deneyin. Dosyaları Actions > Artifacts bölümünden indirebilirsiniz."
             fi
           fi
 

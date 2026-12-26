@@ -28,12 +28,16 @@ import androidx.compose.material.icons.filled.EmojiEvents
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsOff
 import androidx.compose.material.icons.filled.Palette
+import android.widget.Toast
+import androidx.compose.material.icons.filled.FolderZip
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.WorkspacePremium
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -46,18 +50,23 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.data.ApkShareHelper
 import com.example.data.DevicePerformanceProfile
 import com.example.data.LocalPreferences
 import com.example.data.PublicProfile
+import com.example.data.SharePackageFormat
 import com.example.data.resolveEffectiveLowSpec
+import kotlinx.coroutines.launch
 import com.example.ui.components.GradientAvatar
 import com.example.ui.components.SectionDivider
 import com.example.ui.components.WatchNestCard
@@ -89,6 +98,10 @@ fun ProfileScreen(
     modifier: Modifier = Modifier
 ) {
     val colors = LocalWatchNestColors.current
+    val context = LocalContext.current
+    val shareScope = rememberCoroutineScope()
+    val appVersion = remember(context) { ApkShareHelper.getAppVersionName(context) }
+    var sharingFormat by remember { mutableStateOf<SharePackageFormat?>(null) }
     var nameInput by remember(profile.displayName) { mutableStateOf(profile.displayName) }
 
     LazyColumn(
@@ -689,6 +702,110 @@ fun ProfileScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+        }
+
+        // Share Installed App Card (Quick Share / WhatsApp / Telegram)
+        item {
+            WatchNestCard {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Icon(Icons.Filled.Share, contentDescription = null, tint = colors.accent, modifier = Modifier.size(22.dp))
+                    Text("Uygulamayı Paylaş", style = MaterialTheme.typography.titleLarge, color = colors.textPrimary)
+                }
+                Spacer(modifier = Modifier.height(6.dp))
+                Text(
+                    text = "WatchNest v$appVersion paketini Quick Share, WhatsApp veya Bluetooth ile arkadaşlarına gönder. ZIP seçeneği .apk engelleyen uygulamalar içindir.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = colors.textMuted
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp)
+                ) {
+                    Button(
+                        onClick = {
+                            if (sharingFormat != null) return@Button
+                            sharingFormat = SharePackageFormat.APK
+                            shareScope.launch {
+                                ApkShareHelper.prepareAndShare(context, SharePackageFormat.APK)
+                                    .onFailure {
+                                        Toast.makeText(
+                                            context,
+                                            it.localizedMessage ?: "APK paylaşılamadı.",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                sharingFormat = null
+                            }
+                        },
+                        enabled = sharingFormat == null,
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = colors.accent,
+                            contentColor = colors.onAccent
+                        ),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("share_app_apk_button")
+                    ) {
+                        if (sharingFormat == SharePackageFormat.APK) {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                color = colors.onAccent,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        } else {
+                            Icon(Icons.Filled.Share, contentDescription = null, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("APK Paylaş")
+                    }
+                    OutlinedButton(
+                        onClick = {
+                            if (sharingFormat != null) return@OutlinedButton
+                            sharingFormat = SharePackageFormat.ZIP
+                            shareScope.launch {
+                                ApkShareHelper.prepareAndShare(context, SharePackageFormat.ZIP)
+                                    .onFailure {
+                                        Toast.makeText(
+                                            context,
+                                            it.localizedMessage ?: "ZIP hazırlanamadı.",
+                                            Toast.LENGTH_SHORT
+                                        ).show()
+                                    }
+                                sharingFormat = null
+                            }
+                        },
+                        enabled = sharingFormat == null,
+                        shape = RoundedCornerShape(12.dp),
+                        modifier = Modifier
+                            .weight(1f)
+                            .heightIn(min = 48.dp)
+                            .testTag("share_app_zip_button")
+                    ) {
+                        if (sharingFormat == SharePackageFormat.ZIP) {
+                            CircularProgressIndicator(
+                                strokeWidth = 2.dp,
+                                color = colors.accent,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        } else {
+                            Icon(
+                                Icons.Filled.FolderZip,
+                                contentDescription = null,
+                                tint = colors.accent,
+                                modifier = Modifier.size(18.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(6.dp))
+                        Text("ZIP Paylaş", color = colors.textPrimary)
                     }
                 }
             }
