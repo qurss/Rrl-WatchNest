@@ -1,0 +1,316 @@
+{
+  "entities": {
+    "PublicProfile": {
+      "title": "PublicProfile",
+      "description": "PII-free public social profile visible to WatchNest users",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "initials": { "type": "string" },
+        "avatarStyle": { "type": "string" },
+        "bio": { "type": "string" },
+        "online": { "type": "boolean" },
+        "discoverable": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["USER", "MODERATOR", "ADMIN"] },
+        "banned": { "type": "boolean" },
+        "watchMinutes": { "type": "integer" },
+        "roomsCreated": { "type": "integer" },
+        "messagesSent": { "type": "integer" },
+        "pollVotes": { "type": "integer" },
+        "sceneNotes": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "initials", "avatarStyle", "online", "discoverable", "role", "banned", "createdAt", "updatedAt"]
+    },
+    "UserPrivate": {
+      "title": "UserPrivate",
+      "description": "Private user account data and personalization preferences",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "email": { "type": "string" },
+        "themeId": { "type": "string" },
+        "accentId": { "type": "string" },
+        "avatarStyle": { "type": "string" },
+        "autoQuality": { "type": "boolean" },
+        "notificationsEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "themeId", "accentId", "avatarStyle", "autoQuality", "notificationsEnabled", "createdAt", "updatedAt"]
+    },
+    "WatchHistoryItem": {
+      "title": "WatchHistoryItem",
+      "description": "User watch progress entry for continue watching",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "positionMs": { "type": "integer" },
+        "durationMs": { "type": "integer" },
+        "rating": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "sourceUrl", "sourceType", "positionMs", "durationMs", "createdAt", "updatedAt"]
+    },
+    "FavoriteItem": {
+      "title": "FavoriteItem",
+      "description": "Favorited film/series/video with rating",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "rating": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "title", "sourceUrl", "sourceType", "rating", "createdAt", "updatedAt"]
+    },
+    "WatchList": {
+      "title": "WatchList",
+      "description": "Custom user watchlist collection",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "itemTitles": { "type": "array" },
+        "itemUrls": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "name", "itemTitles", "itemUrls", "createdAt", "updatedAt"]
+    },
+    "SocialRelation": {
+      "title": "SocialRelation",
+      "description": "Following or blocked user relation",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "displayName": { "type": "string" },
+        "initials": { "type": "string" },
+        "avatarStyle": { "type": "string" },
+        "relation": { "type": "string", "enum": ["FOLLOWING", "BLOCKED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "targetUid", "displayName", "relation", "createdAt", "updatedAt"]
+    },
+    "AppNotification": {
+      "title": "AppNotification",
+      "description": "Room invite or social notification",
+      "type": "object",
+      "properties": {
+        "recipientUid": { "type": "string" },
+        "fromUid": { "type": "string" },
+        "fromName": { "type": "string" },
+        "title": { "type": "string" },
+        "body": { "type": "string" },
+        "roomId": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "seen": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["recipientUid", "fromUid", "fromName", "title", "body", "seen", "createdAt"]
+    },
+    "WatchRoom": {
+      "title": "WatchRoom",
+      "description": "Real-time synchronized watch room",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "hostName": { "type": "string" },
+        "controllerUid": { "type": "string" },
+        "controllerName": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "videoUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE", "INVITE"] },
+        "inviteCode": { "type": "string" },
+        "status": { "type": "string", "enum": ["ACTIVE", "CLOSED"] },
+        "playing": { "type": "boolean" },
+        "positionMs": { "type": "integer" },
+        "durationMs": { "type": "integer" },
+        "playbackRate": { "type": "number" },
+        "viewerCount": { "type": "integer" },
+        "qualityLabel": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["hostUid", "hostName", "controllerUid", "controllerName", "title", "videoUrl", "sourceType", "visibility", "inviteCode", "status", "playing", "positionMs", "durationMs", "playbackRate", "viewerCount", "qualityLabel", "createdAt", "updatedAt"]
+    },
+    "InviteCode": {
+      "title": "InviteCode",
+      "description": "Lookup index from WN-XXXXXX code to roomId",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "hostUid": { "type": "string" },
+        "visibility": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "hostUid", "visibility", "createdAt"]
+    },
+    "RoomMessage": {
+      "title": "RoomMessage",
+      "description": "Live chat message or reaction inside a watch room",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "senderUid": { "type": "string" },
+        "senderName": { "type": "string" },
+        "senderAvatarStyle": { "type": "string" },
+        "text": { "type": "string" },
+        "kind": { "type": "string", "enum": ["CHAT", "REACTION", "SYSTEM"] },
+        "emoji": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "senderUid", "senderName", "text", "kind", "createdAt"]
+    },
+    "RoomParticipant": {
+      "title": "RoomParticipant",
+      "description": "Participant presence and voice chat state in a room",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "userId": { "type": "string" },
+        "displayName": { "type": "string" },
+        "initials": { "type": "string" },
+        "avatarStyle": { "type": "string" },
+        "voiceConnected": { "type": "boolean" },
+        "muted": { "type": "boolean" },
+        "speaking": { "type": "boolean" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "userId", "displayName", "initials", "avatarStyle", "voiceConnected", "muted", "speaking", "joinedAt", "updatedAt"]
+    },
+    "SceneNote": {
+      "title": "SceneNote",
+      "description": "Timestamped scene note pinned to a room video position",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "authorUid": { "type": "string" },
+        "authorName": { "type": "string" },
+        "timestampMs": { "type": "integer" },
+        "text": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "authorUid", "authorName", "timestampMs", "text", "createdAt"]
+    },
+    "RoomPoll": {
+      "title": "RoomPoll",
+      "description": "Live in-room poll",
+      "type": "object",
+      "properties": {
+        "roomId": { "type": "string" },
+        "creatorUid": { "type": "string" },
+        "question": { "type": "string" },
+        "options": { "type": "array" },
+        "counts": { "type": "array" },
+        "voterUids": { "type": "array" },
+        "closed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["roomId", "creatorUid", "question", "options", "counts", "voterUids", "closed", "createdAt", "updatedAt"]
+    },
+    "UploadedVideo": {
+      "title": "UploadedVideo",
+      "description": "Resumable uploaded video metadata and local/remote URI",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "title": { "type": "string" },
+        "sourceUrl": { "type": "string" },
+        "thumbnailUrl": { "type": "string" },
+        "sourceType": { "type": "string" },
+        "mimeType": { "type": "string" },
+        "fileSizeBytes": { "type": "integer" },
+        "chunkCount": { "type": "integer" },
+        "uploadedChunks": { "type": "integer" },
+        "uploadStatus": { "type": "string", "enum": ["READY", "PAUSED", "UPLOADING"] },
+        "visibility": { "type": "string", "enum": ["PUBLIC", "PRIVATE"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerUid", "ownerName", "title", "sourceUrl", "sourceType", "mimeType", "fileSizeBytes", "chunkCount", "uploadedChunks", "uploadStatus", "visibility", "createdAt", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "Moderation report filed against a room, user, or video",
+      "type": "object",
+      "properties": {
+        "reporterUid": { "type": "string" },
+        "reporterName": { "type": "string" },
+        "targetType": { "type": "string", "enum": ["ROOM", "USER", "VIDEO"] },
+        "targetId": { "type": "string" },
+        "targetTitle": { "type": "string" },
+        "reason": { "type": "string" },
+        "status": { "type": "string", "enum": ["OPEN", "REVIEWED", "RESOLVED", "DISMISSED"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reporterUid", "reporterName", "targetType", "targetId", "targetTitle", "reason", "status", "createdAt", "updatedAt"]
+    },
+    "SystemConfig": {
+      "title": "SystemConfig",
+      "description": "Global platform security and feature flags managed by admins",
+      "type": "object",
+      "properties": {
+        "allowGuestView": { "type": "boolean" },
+        "drmEnforcement": { "type": "boolean" },
+        "uploadsEnabled": { "type": "boolean" },
+        "registrationsEnabled": { "type": "boolean" },
+        "maxUploadMb": { "type": "integer" },
+        "maintenanceMessage": { "type": "string" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["allowGuestView", "drmEnforcement", "uploadsEnabled", "registrationsEnabled", "maxUploadMb", "updatedAt"]
+    },
+    "AdminDoc": {
+      "title": "AdminDoc",
+      "description": "Allowlisted global admin document",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string" },
+        "grantedBy": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "grantedBy", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/publicProfiles/{userId}": { "schema": { "$ref": "#/entities/PublicProfile" }, "description": "Public social profiles" },
+    "/users/{userId}": { "schema": { "$ref": "#/entities/UserPrivate" }, "description": "Private user settings and PII" },
+    "/users/{userId}/history/{itemId}": { "schema": { "$ref": "#/entities/WatchHistoryItem" }, "description": "User watch history" },
+    "/users/{userId}/favorites/{itemId}": { "schema": { "$ref": "#/entities/FavoriteItem" }, "description": "User favorites" },
+    "/users/{userId}/lists/{listId}": { "schema": { "$ref": "#/entities/WatchList" }, "description": "User watchlists" },
+    "/users/{userId}/social/{targetUid}": { "schema": { "$ref": "#/entities/SocialRelation" }, "description": "Following and blocked lists" },
+    "/users/{userId}/notifications/{notifId}": { "schema": { "$ref": "#/entities/AppNotification" }, "description": "Room invites and alerts" },
+    "/rooms/{roomId}": { "schema": { "$ref": "#/entities/WatchRoom" }, "description": "Watch rooms" },
+    "/inviteCodes/{code}": { "schema": { "$ref": "#/entities/InviteCode" }, "description": "Invite code lookup" },
+    "/rooms/{roomId}/messages/{msgId}": { "schema": { "$ref": "#/entities/RoomMessage" }, "description": "Room chat messages and reactions" },
+    "/rooms/{roomId}/participants/{participantUid}": { "schema": { "$ref": "#/entities/RoomParticipant" }, "description": "Room participants and voice state" },
+    "/rooms/{roomId}/notes/{noteId}": { "schema": { "$ref": "#/entities/SceneNote" }, "description": "Timestamped scene notes" },
+    "/rooms/{roomId}/polls/{pollId}": { "schema": { "$ref": "#/entities/RoomPoll" }, "description": "Live room polls" },
+    "/videos/{videoId}": { "schema": { "$ref": "#/entities/UploadedVideo" }, "description": "Uploaded videos metadata" },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/Report" }, "description": "Moderation complaints" },
+    "/systemConfig/{docId}": { "schema": { "$ref": "#/entities/SystemConfig" }, "description": "Global system configuration" },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminDoc" }, "description": "Admin role allowlist" }
+  }
+}

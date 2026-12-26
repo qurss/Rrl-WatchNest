@@ -1,0 +1,6 @@
+{
+  "name": "WatchNest",
+  "description": "Arkadaşlarınla gerçek zamanlı senkronize film, dizi ve video izleme, sohbet ve oda yönetim platformu.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
