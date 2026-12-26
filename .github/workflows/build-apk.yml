@@ -62,8 +62,24 @@ jobs:
             SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
           fi
 
-          chmod +x "$SDKMANAGER"
+          if [ ! -x "$SDKMANAGER" ]; then
+            chmod +x "$SDKMANAGER"
+          fi
           echo "Using sdkmanager: $SDKMANAGER"
+
+          SUDO=""
+          if { [ ! -w "$SDK_ROOT" ] || { [ -d "$SDK_ROOT/platforms" ] && [ ! -w "$SDK_ROOT/platforms" ]; } || { [ -d "$SDK_ROOT/licenses" ] && [ ! -w "$SDK_ROOT/licenses" ]; }; } && command -v sudo >/dev/null 2>&1; then
+            SUDO="sudo"
+            echo "SDK root or subdirectories are not directly writable; using sudo for sdkmanager."
+          fi
+
+          run_sdkmanager() {
+            if [ -n "$SUDO" ]; then
+              sudo env "JAVA_HOME=${JAVA_HOME:-}" "PATH=$PATH" "$SDKMANAGER" --sdk_root="$SDK_ROOT" "$@"
+            else
+              "$SDKMANAGER" --sdk_root="$SDK_ROOT" "$@"
+            fi
+          }
 
           echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
@@ -72,19 +88,19 @@ jobs:
 
           # Accept SDK licenses (ignore SIGPIPE from yes)
           set +o pipefail
-          yes | "$SDKMANAGER" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          yes | run_sdkmanager --licenses > /dev/null 2>&1 || true
           set -o pipefail
 
           # Install required platform-tools, API 37.0 platform, and Build-Tools 37.0.0
-          if ! "$SDKMANAGER" --sdk_root="$SDK_ROOT" "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"; then
+          if ! run_sdkmanager "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"; then
             echo "Stable kanalda bulunamadı, beta/preview kanalı deneniyor..."
-            if ! "$SDKMANAGER" --sdk_root="$SDK_ROOT" --channel=1 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"; then
-              "$SDKMANAGER" --sdk_root="$SDK_ROOT" --channel=2 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
+            if ! run_sdkmanager --channel=1 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"; then
+              run_sdkmanager --channel=2 "platform-tools" "platforms;android-37.0" "build-tools;37.0.0"
             fi
           fi
 
           if [ -d "$SDK_ROOT/platforms/android-37.0" ] && [ ! -e "$SDK_ROOT/platforms/android-37" ]; then
-            ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37" || true
+            $SUDO ln -s "$SDK_ROOT/platforms/android-37.0" "$SDK_ROOT/platforms/android-37" || true
           fi
 
           echo "Installed platforms:"
