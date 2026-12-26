@@ -11,10 +11,12 @@ Bu depo her `main` güncellemesinde (veya `Actions > Build WatchNest APK > Run w
 
 ## Firebase ve Google Giriş Bağlantısının Korunması
 
-İndirilen APK'da Firebase Firestore, veritabanı kimliği ve Google ile Giriş sorunsuz çalışır çünkü:
+AI Studio projeyi GitHub'a gönderirken `app/google-services.json` dosyasını dışarıda bırakabilir. Bu nedenle GitHub Actions'ın bozulmadan Firebase bağlantılı APK üretebilmesi için:
 
-- `app/google-services.json` ve `app/src/main/res/values/firebase_applet_config.xml` depoda eksiksiz yer alır.
-- GitHub Actions her derlemede `debug.keystore.base64` dosyasını çözer ve imzalama sertifikasının **SHA-1** değerinin `app/google-services.json` içindeki `certificate_hash` ile birebir eşleştiğini doğrular (eşleşmezse bozuk APK üretmez).
-- İstersen repo **Settings > Secrets and variables > Actions** altına `ANDROID_DEBUG_KEYSTORE_BASE64` secret'ı ekleyerek aynı keystore'u secret üzerinden de sağlayabilirsin.
+1. Repo > **Settings > Secrets and variables > Actions > New repository secret** yolunu aç.
+2. **Name:** `GOOGLE_SERVICES_JSON` — **Value:** AI Studio dosya gezgininden açtığın `app/google-services.json` dosyasının tam içeriği (alternatif olarak dosyayı doğrudan **Private** repodaki `app/` klasörüne yükleyebilirsin).
+3. Hata günlüğünde `debug.keystore.base64 eksik` uyarısı görürsen **Name:** `ANDROID_DEBUG_KEYSTORE_BASE64` — **Value:** kök dizindeki `debug.keystore.base64` içeriğini aynı şekilde ekle.
 
-> **Not:** Depoyu **Private (Gizli)** olarak oluşturman önerilir. İleride Google Play Store'da yayınlamak için ayrı bir release upload key oluşturup onun SHA-1 / SHA-256 değerlerini Firebase konsoluna eklemen gerekir.
+GitHub Actions her derlemede imzalama sertifikasının **SHA-1** değerinin `app/google-services.json` içindeki `certificate_hash` ile birebir eşleştiğini doğrular (eşleşmezse bozuk APK üretmez).
+
+> **Not:** Depoyu **Private (Gizli)** olarak tutman önerilir. İleride Google Play Store'da yayınlamak için ayrı bir release upload key oluşturup onun SHA-1 / SHA-256 değerlerini Firebase konsoluna eklemen gerekir.
